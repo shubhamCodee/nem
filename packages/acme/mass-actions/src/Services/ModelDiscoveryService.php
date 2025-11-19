@@ -26,7 +26,9 @@ class ModelDiscoveryService
         $files = $this->files->allFiles($this->modelsPath);
 
         foreach ($files as $file) {
-            $models[] = 'App\\Models\\' . $file->getFilenameWithoutExtension();
+            $modelClass = 'App\\Models\\' . $file->getFilenameWithoutExtension();
+            $shortName = class_basename($modelClass);
+            $models[$modelClass] = $shortName;
         }
 
         return $models;

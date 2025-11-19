@@ -21,6 +21,9 @@ class TasksDataTable extends DataTable
             ->addColumn('checkbox', function ($task) {
                 return '<input type="checkbox" name="ids[]" value="' . $task->id . '" class="row-checkbox">';
             })
+            ->editColumn('created_at', function ($task) {
+                return $task->created_at->format('M d, Y, h:i A');
+            })
             ->rawColumns(['checkbox'])
             ->setRowId('id');
     }
@@ -65,6 +68,7 @@ class TasksDataTable extends DataTable
             Column::make('id'),
             Column::make('title'),
             Column::make('priority'),
+            Column::make('status'),
             Column::make('created_at'),
         ];
     }

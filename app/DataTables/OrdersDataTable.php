@@ -24,6 +24,9 @@ class OrdersDataTable extends DataTable
             ->editColumn('is_shipped', function ($order) {
                 return $order->is_shipped ? 'Yes' : 'No';
             })
+            ->editColumn('created_at', function ($task) {
+                return $task->created_at->format('M d, Y, h:i A');
+            })
             ->rawColumns(['checkbox'])
             ->setRowId('id');
     }
@@ -69,6 +72,7 @@ class OrdersDataTable extends DataTable
             Column::make('customer_email'),
             Column::make('amount'),
             Column::make('is_shipped'),
+            Column::make('status'),
             Column::make('created_at'),
         ];
     }

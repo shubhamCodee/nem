@@ -18,8 +18,14 @@ class ProductsDataTable extends DataTable
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return (new EloquentDataTable($query))
-            ->addColumn('checkbox', function($product) {
-                return '<input type="checkbox" name="ids[]" value="'.$product->id.'" class="row-checkbox">';
+            ->addColumn('checkbox', function ($product) {
+                return '<input type="checkbox" name="ids[]" value="' . $product->id . '" class="row-checkbox">';
+            })
+            ->editColumn('is_featured', function ($product) {
+                return $product->is_featured ? 'Yes' : 'No';
+            })
+            ->editColumn('created_at', function ($task) {
+                return $task->created_at->format('M d, Y, h:i A');
             })
             ->rawColumns(['checkbox'])
             ->setRowId('id');
@@ -39,14 +45,14 @@ class ProductsDataTable extends DataTable
     public function html(): HtmlBuilder
     {
         return $this->builder()
-                    ->setTableId('products-table')
-                    ->columns($this->getColumns())
-                    ->minifiedAjax()
-                    ->orderBy(1, 'desc')
-                    ->select(true)
-                    ->buttons([
-                        Button::make('reload'),
-                    ]);
+            ->setTableId('products-table')
+            ->columns($this->getColumns())
+            ->minifiedAjax()
+            ->orderBy(1, 'desc')
+            ->select(true)
+            ->buttons([
+                Button::make('reload'),
+            ]);
     }
 
     /**
@@ -56,16 +62,17 @@ class ProductsDataTable extends DataTable
     {
         return [
             Column::computed('checkbox')
-                  ->title('<input type="checkbox" id="select-all">')
-                  ->orderable(false)
-                  ->searchable(false)
-                  ->width(20)
-                  ->addClass('text-center'),
+                ->title('<input type="checkbox" id="select-all">')
+                ->orderable(false)
+                ->searchable(false)
+                ->width(20)
+                ->addClass('text-center'),
 
             Column::make('id'),
             Column::make('name'),
             Column::make('price'),
             Column::make('status'),
+            Column::make('is_featured'), 
             Column::make('created_at'),
         ];
     }
