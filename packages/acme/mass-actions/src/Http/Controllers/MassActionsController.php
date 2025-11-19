@@ -2,14 +2,48 @@
 
 namespace Acme\MassActions\Http\Controllers;
 
+use Acme\MassActions\Models\MassActionConfig;
 use Acme\MassActions\Services\ModelDiscoveryService;
 use Acme\MassActions\Services\ConfigurationService;
-use Acme\MassActions\Services\SchemaService; 
+use Acme\MassActions\Services\SchemaService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class MassActionsController extends Controller
 {
+
+    public function editConfiguration(MassActionConfig $config, ModelDiscoveryService $modelDiscovery, SchemaService $schemaService)
+    {
+        $allModels = $modelDiscovery->getModels();
+
+        $allColumns = $schemaService->getColumns($config->model_class);
+
+        return view('mass-actions::configure', [
+            'models' => $allModels,
+            'columns' => $allColumns,
+            'selectedModel' => $config->model_class,
+            'savedUpdatableColumns' => $config->updatable_columns,
+        ]);
+    }
+
+
+    public function destroyConfiguration(MassActionConfig $config)
+    {
+        $config->delete();
+
+        return redirect()->route('mass-actions.configurations.show')
+            ->with('success', 'Configuration for ' . class_basename($config->model_class) . ' has been deleted.');
+    }
+
+    public function showConfigurations()
+    {
+        $configurations = MassActionConfig::all();
+
+        return view('mass-actions::configurations.index', [
+            'configurations' => $configurations,
+        ]);
+    }
+
 
     public function handleAction(Request $request)
     {
@@ -47,7 +81,7 @@ class MassActionsController extends Controller
 
         $configService->save($modelClass, $updatableColumns);
 
-        return redirect()->route('mass-actions.configure.show')->with('success', 'Configuration saved for ' . $modelClass);
+        return redirect()->route('mass-actions.configure.show')->with('success', 'Configuration saved for ' . class_basename($modelClass) . '.');
     }
 
     public function configureShow(ModelDiscoveryService $modelDiscovery)
@@ -64,7 +98,7 @@ class MassActionsController extends Controller
     public function configureLoadColumns(Request $request, ModelDiscoveryService $modelDiscovery, SchemaService $schemaService)
     {
         $models = $modelDiscovery->getModels();
-        $selectedModel = $request->input('model'); 
+        $selectedModel = $request->input('model');
         $columns = $schemaService->getColumns($selectedModel);
 
         return view('mass-actions::configure', [
